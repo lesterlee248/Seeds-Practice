@@ -17,6 +17,9 @@
                 </a>
             </div>
             <div class="flex items-center gap-3">
+                <a href="view.html" id="viewRecordsLink" class="text-emerald-600 hover:text-emerald-700 transition text-[11px] font-semibold">
+                    View All Records
+                </a>
                 <span id="user-email-display" class="text-[11px] font-medium text-slate-600 bg-slate-100 px-3 py-1 rounded-full"></span>
                 <button onclick="logout()" class="text-[11px] text-rose-600 hover:text-rose-700 font-semibold">Sign Out</button>
             </div>
@@ -25,62 +28,101 @@
 
     <main class="flex-grow flex items-center justify-center p-4 py-6">
         <div class="w-full max-w-xl bg-white rounded-2xl shadow-xl border border-slate-100 p-5 sm:p-7">
-            <div class="text-center mb-5">
+            <div class="text-center mb-4">
                 <h2 class="text-lg font-bold text-slate-900">Seeds Planting Portal</h2>
                 <p class="text-[11px] text-slate-500 mt-0.5">Record your daily spiritual, emotional, and practical growth seeds.</p>
+            </div>
+
+            <!-- Today's Check Banner -->
+            <div class="mb-4 bg-emerald-50/70 border border-emerald-200 rounded-xl p-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                        <span id="todayCheckTitle" class="font-bold text-emerald-900 text-xs">Today's Check</span>
+                        <span id="todayCountBadge" class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Loading...</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="loadDailyCheck()" title="Refresh today's check" class="text-emerald-700 hover:text-emerald-900 text-[11px] font-semibold">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                        <button type="button" id="toggleTodayDetailsBtn" onclick="toggleTodayDetails()" class="text-emerald-700 hover:text-emerald-900 text-[11px] font-semibold underline">
+                            Show Details
+                        </button>
+                    </div>
+                </div>
+                <p id="todaySummaryText" class="text-[11px] text-emerald-800 mt-1.5 leading-relaxed">
+                    Checking your logged practices...
+                </p>
+                <div id="todayDetailsList" class="hidden mt-2.5 pt-2.5 border-t border-emerald-200/80 space-y-1.5 max-h-44 overflow-y-auto"></div>
             </div>
 
             <form id="practiceForm" autocomplete="off" class="space-y-3.5">
                 <div>
                     <label class="block text-xs font-bold text-emerald-700 mb-2">What practice would you like to submit?</label>
-                    <div class="flex flex-col gap-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                        <label class="flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
-                            <input type="checkbox" name="practice" value="3 Times Book" class="w-3.5 h-3.5 text-emerald-600 rounded"> 3 Times Book
+                    <div id="practiceOptionsContainer" class="flex flex-col gap-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                        <label class="practice-option flex items-center justify-between gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
+                            <span class="flex items-center gap-2.5"><input type="checkbox" name="practice" value="3 Times Book" class="w-3.5 h-3.5 text-emerald-600 rounded"> 3 Times Book</span>
+                            <span class="done-badge hidden text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Done</span>
                         </label>
-                        <label class="flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
-                            <input type="checkbox" name="practice" value="Gratitude" class="w-3.5 h-3.5 text-emerald-600 rounded"> Gratitude
+                        <label class="practice-option flex items-center justify-between gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
+                            <span class="flex items-center gap-2.5"><input type="checkbox" name="practice" value="Gratitude" class="w-3.5 h-3.5 text-emerald-600 rounded"> Gratitude</span>
+                            <span class="done-badge hidden text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Done</span>
                         </label>
-                        <label class="flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
-                            <input type="checkbox" name="practice" value="Rejoices" class="w-3.5 h-3.5 text-emerald-600 rounded"> Rejoices
+                        <label class="practice-option flex items-center justify-between gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
+                            <span class="flex items-center gap-2.5"><input type="checkbox" name="practice" value="Rejoices" class="w-3.5 h-3.5 text-emerald-600 rounded"> Rejoices</span>
+                            <span class="done-badge hidden text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Done</span>
                         </label>
-                        <label class="flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
-                            <input type="checkbox" name="practice" value="Coffee Celebration" class="w-3.5 h-3.5 text-emerald-600 rounded"> Coffee Celebration
+                        <label class="practice-option flex items-center justify-between gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
+                            <span class="flex items-center gap-2.5"><input type="checkbox" name="practice" value="Coffee Celebration" class="w-3.5 h-3.5 text-emerald-600 rounded"> Coffee Celebration</span>
+                            <span class="done-badge hidden text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Done</span>
                         </label>
-                        <label class="flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
-                            <input type="checkbox" name="practice" value="Pen Story" class="w-3.5 h-3.5 text-emerald-600 rounded"> Pen Story
+                        <label class="practice-option flex items-center justify-between gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
+                            <span class="flex items-center gap-2.5"><input type="checkbox" name="practice" value="Pen Story" class="w-3.5 h-3.5 text-emerald-600 rounded"> Pen Story</span>
+                            <span class="done-badge hidden text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Done</span>
                         </label>
-                        <label class="flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
-                            <input type="checkbox" name="practice" value="Moon and Lake Sadhana" class="w-3.5 h-3.5 text-emerald-600 rounded"> Moon and Lake Sadhana
+                        <label class="practice-option flex items-center justify-between gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
+                            <span class="flex items-center gap-2.5"><input type="checkbox" name="practice" value="Moon and Lake Sadhana" class="w-3.5 h-3.5 text-emerald-600 rounded"> Moon and Lake Sadhana</span>
+                            <span class="done-badge hidden text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Done</span>
                         </label>
-                        <label class="flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
-                            <input type="checkbox" name="practice" value="Meditation" class="w-3.5 h-3.5 text-emerald-600 rounded"> Meditation
+                        <label class="practice-option flex items-center justify-between gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
+                            <span class="flex items-center gap-2.5"><input type="checkbox" name="practice" value="Meditation" class="w-3.5 h-3.5 text-emerald-600 rounded"> Meditation</span>
+                            <span class="done-badge hidden text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Done</span>
                         </label>
-                        <label class="flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
-                            <input type="checkbox" name="practice" value="Yoga" class="w-3.5 h-3.5 text-emerald-600 rounded"> Yoga
+                        <label class="practice-option flex items-center justify-between gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
+                            <span class="flex items-center gap-2.5"><input type="checkbox" name="practice" value="Yoga" class="w-3.5 h-3.5 text-emerald-600 rounded"> Yoga</span>
+                            <span class="done-badge hidden text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Done</span>
                         </label>
-                        <label class="flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
-                            <input type="checkbox" name="practice" value="Job seeds" class="w-3.5 h-3.5 text-emerald-600 rounded"> Job seeds
+                        <label class="practice-option flex items-center justify-between gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
+                            <span class="flex items-center gap-2.5"><input type="checkbox" name="practice" value="Job seeds" class="w-3.5 h-3.5 text-emerald-600 rounded"> Job seeds</span>
+                            <span class="done-badge hidden text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Done</span>
                         </label>
-                        <label class="flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
-                            <input type="checkbox" name="practice" value="Relationship seeds" class="w-3.5 h-3.5 text-emerald-600 rounded"> Relationship seeds
+                        <label class="practice-option flex items-center justify-between gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
+                            <span class="flex items-center gap-2.5"><input type="checkbox" name="practice" value="Relationship seeds" class="w-3.5 h-3.5 text-emerald-600 rounded"> Relationship seeds</span>
+                            <span class="done-badge hidden text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Done</span>
                         </label>
-                        <label class="flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
-                            <input type="checkbox" name="practice" value="Money seeds" class="w-3.5 h-3.5 text-emerald-600 rounded"> Money seeds
+                        <label class="practice-option flex items-center justify-between gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
+                            <span class="flex items-center gap-2.5"><input type="checkbox" name="practice" value="Money seeds" class="w-3.5 h-3.5 text-emerald-600 rounded"> Money seeds</span>
+                            <span class="done-badge hidden text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Done</span>
                         </label>
-                        <label class="flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
-                            <input type="checkbox" name="practice" value="Study / Learning" class="w-3.5 h-3.5 text-emerald-600 rounded"> Study / Learning
+                        <label class="practice-option flex items-center justify-between gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
+                            <span class="flex items-center gap-2.5"><input type="checkbox" name="practice" value="Study / Learning" class="w-3.5 h-3.5 text-emerald-600 rounded"> Study / Learning</span>
+                            <span class="done-badge hidden text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Done</span>
                         </label>
-                        <label class="flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
-                            <input type="checkbox" name="practice" value="ACI 07" class="w-3.5 h-3.5 text-emerald-600 rounded"> ACI 07
+                        <label class="practice-option flex items-center justify-between gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
+                            <span class="flex items-center gap-2.5"><input type="checkbox" name="practice" value="ACI 07" class="w-3.5 h-3.5 text-emerald-600 rounded"> ACI 07</span>
+                            <span class="done-badge hidden text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Done</span>
                         </label>
-                        <label class="flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
-                            <input type="checkbox" name="practice" value="BDSW" class="w-3.5 h-3.5 text-emerald-600 rounded"> BDSW
+                        <label class="practice-option flex items-center justify-between gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
+                            <span class="flex items-center gap-2.5"><input type="checkbox" name="practice" value="BDSW" class="w-3.5 h-3.5 text-emerald-600 rounded"> BDSW</span>
+                            <span class="done-badge hidden text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Done</span>
                         </label>
-                        <label class="flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
-                            <input type="checkbox" name="practice" value="Chanting" class="w-3.5 h-3.5 text-emerald-600 rounded"> Chanting
+                        <label class="practice-option flex items-center justify-between gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
+                            <span class="flex items-center gap-2.5"><input type="checkbox" name="practice" value="Chanting" class="w-3.5 h-3.5 text-emerald-600 rounded"> Chanting</span>
+                            <span class="done-badge hidden text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Done</span>
                         </label>
-                        <label class="flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
-                            <input type="checkbox" name="practice" value="以果为道" class="w-3.5 h-3.5 text-emerald-600 rounded"> 以果为道
+                        <label class="practice-option flex items-center justify-between gap-2.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
+                            <span class="flex items-center gap-2.5"><input type="checkbox" name="practice" value="以果为道" class="w-3.5 h-3.5 text-emerald-600 rounded"> 以果为道</span>
+                            <span class="done-badge hidden text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Done</span>
                         </label>
 
                         <!-- Other Practice integrated into the same list -->
@@ -142,6 +184,7 @@
 
         const urlParams = new URLSearchParams(window.location.search);
         const activeEmail = urlParams.get('email') || localStorage.getItem('user_email') || '';
+        let allUserRecords = [];
 
         window.onload = function() {
             if (activeEmail) {
@@ -149,10 +192,13 @@
                 localStorage.setItem('is_logged_in', 'true');
                 document.getElementById('user-email-display').textContent = activeEmail;
                 document.getElementById('backHubLink').href = `choose.html?email=${encodeURIComponent(activeEmail)}`;
+                const viewLink = document.getElementById('viewRecordsLink');
+                if (viewLink) viewLink.href = `view.html?email=${encodeURIComponent(activeEmail)}`;
             } else {
                 document.getElementById('user-email-display').textContent = 'Not signed in';
             }
             setNowDateTime();
+            loadDailyCheck();
         };
 
         function logout() {
@@ -165,6 +211,107 @@
             document.getElementById('date').value = now.toLocaleDateString('sv-SE');
             document.getElementById('time').value = now.toTimeString().substring(0, 5);
         }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function toggleTodayDetails() {
+            const list = document.getElementById('todayDetailsList');
+            const btn = document.getElementById('toggleTodayDetailsBtn');
+            const isHidden = list.classList.toggle('hidden');
+            btn.textContent = isHidden ? 'Show Details' : 'Hide Details';
+        }
+
+        function loadDailyCheck() {
+            const countBadge = document.getElementById('todayCountBadge');
+            const summaryText = document.getElementById('todaySummaryText');
+            countBadge.textContent = '...';
+
+            fetch(`${GOOGLE_APPS_SCRIPT_URL}?email=${encodeURIComponent(activeEmail)}`)
+                .then(res => {
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return res.json();
+                })
+                .then(data => {
+                    allUserRecords = Array.isArray(data) ? data : (data.records || data.data || []);
+                    renderDailyCheck();
+                })
+                .catch(() => {
+                    countBadge.textContent = 'Offline';
+                    summaryText.textContent = 'Could not load today’s records right now.';
+                });
+        }
+
+        function renderDailyCheck() {
+            const selectedDate = document.getElementById('date').value;
+            const todayStr = new Date().toLocaleDateString('sv-SE');
+            const titleEl = document.getElementById('todayCheckTitle');
+            const countBadge = document.getElementById('todayCountBadge');
+            const summaryText = document.getElementById('todaySummaryText');
+            const detailsList = document.getElementById('todayDetailsList');
+
+            titleEl.textContent = selectedDate === todayStr ? "Today's Check" : `Check for ${selectedDate}`;
+
+            const dayRecords = allUserRecords.filter(r => String(r.date || '').trim() === selectedDate);
+            countBadge.textContent = `${dayRecords.length} logged`;
+
+            // Collect all completed practice names for the selected date
+            const completedSet = new Set();
+            dayRecords.forEach(r => {
+                const list = Array.isArray(r.practices) ? r.practices : String(r.practices || '').split(',');
+                list.forEach(p => {
+                    const clean = String(p).trim().toLowerCase();
+                    if (clean) completedSet.add(clean);
+                });
+                if (r.otherPractice && String(r.otherPractice).trim()) {
+                    completedSet.add(String(r.otherPractice).trim().toLowerCase());
+                }
+            });
+
+            // Highlight already-done practices in the checkbox list
+            document.querySelectorAll('.practice-option').forEach(label => {
+                const cb = label.querySelector('input[type="checkbox"]');
+                const badge = label.querySelector('.done-badge');
+                const isDone = completedSet.has(cb.value.toLowerCase());
+                badge.classList.toggle('hidden', !isDone);
+                label.classList.toggle('bg-emerald-50/60', isDone);
+                label.classList.toggle('bg-white', !isDone);
+            });
+
+            if (dayRecords.length === 0) {
+                summaryText.textContent = 'No practices recorded yet for this date.';
+                detailsList.innerHTML = '';
+                return;
+            }
+
+            const uniqueNames = [];
+            dayRecords.forEach(r => {
+                const label = [r.practices, r.otherPractice].filter(Boolean).join(', ');
+                if (label && !uniqueNames.includes(label)) uniqueNames.push(label);
+            });
+            summaryText.textContent = `Done: ${uniqueNames.join(' • ')}`;
+
+            detailsList.innerHTML = dayRecords.map(r => {
+                const label = [r.practices, r.otherPractice].filter(Boolean).join(', ') || 'Practice';
+                return `
+                    <div class="bg-white rounded-lg p-2 border border-emerald-100 text-[11px]">
+                        <div class="flex justify-between font-semibold text-slate-800">
+                            <span>${escapeHtml(label)}</span>
+                            <span class="text-slate-400">${escapeHtml(r.time || '')}</span>
+                        </div>
+                        <p class="text-slate-600 mt-0.5 line-clamp-2">${escapeHtml(r.record || '')}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        document.getElementById('date').addEventListener('change', renderDailyCheck);
 
         function updateFileName(input) {
             const label = document.getElementById('file-label');
@@ -224,10 +371,24 @@
                     body: JSON.stringify(formData)
                 })
                 .then(() => {
+                    // Optimistically add to today's check immediately, then sync with server
+                    allUserRecords.unshift({
+                        date: formData.date,
+                        time: formData.time,
+                        practices: formData.practices,
+                        otherPractice: formData.otherPractice,
+                        record: formData.record,
+                        rating: formData.rating
+                    });
+                    renderDailyCheck();
+
                     alert("Practice record submitted successfully!");
                     document.getElementById('practiceForm').reset();
                     updateFileName(fileInput);
                     setNowDateTime();
+                    renderDailyCheck();
+                    setTimeout(loadDailyCheck, 1500);
+
                     submitBtn.textContent = "Submit Practice Record";
                     submitBtn.disabled = false;
                 })
