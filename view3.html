@@ -6,6 +6,7 @@
     <title>Seeds Planting Portal - View Records</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
 <body class="bg-slate-50 text-sm text-slate-700 font-sans min-h-screen flex flex-col justify-between">
 
@@ -33,7 +34,10 @@
                     <h2 class="text-xl font-bold text-slate-900">Seeds Planting Portal - Data</h2>
                     <p class="text-xs text-slate-500 mt-0.5">Browse and filter your logged practices and reflections.</p>
                 </div>
-                <div class="flex items-center justify-end gap-2 w-full sm:w-auto">
+                <div class="flex flex-wrap items-center justify-end gap-2 w-full sm:w-auto">
+                    <button type="button" id="exportExcelBtn" onclick="exportToExcel()" class="px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition whitespace-nowrap">
+                        <i class="fa-solid fa-file-excel mr-1"></i>Export to Excel
+                    </button>
                     <button type="button" id="resetFiltersBtn" onclick="resetFilters()" class="hidden px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg transition whitespace-nowrap">
                         <i class="fa-solid fa-xmark mr-1"></i>Clear Filters
                     </button>
@@ -125,6 +129,7 @@
         const urlParams = new URLSearchParams(window.location.search);
         const activeEmail = urlParams.get('email') || localStorage.getItem('user_email') || '';
         let allRecords = [];
+        let displayedRecords = [];
 
         window.onload = function() {
             if (activeEmail) {
@@ -151,6 +156,11 @@
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;');
+        }
+
+        function sanitizeSpreadsheetCell(value) {
+            const str = value == null ? '' : String(value);
+            return /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
         }
 
         function renderRecords(records) {
@@ -188,7 +198,7 @@
             const hasActiveFilter = globalQuery || selectedDate || selectedPractice || recordQuery || selectedRating || selectedAttachment;
             document.getElementById('resetFiltersBtn').classList.toggle('hidden', !hasActiveFilter);
 
-            const filtered = allRecords.filter(row => {
+            displayedRecords = allRecords.filter(row => {
                 const combinedPractices = [row.practices, row.otherPractice].filter(Boolean).join(', ').toLowerCase();
                 const recordText = (row.record || '').toLowerCase();
                 const hasFile = Boolean(row.fileName);
@@ -209,7 +219,49 @@
                 return matchesGlobal && matchesDate && matchesPractice && matchesRecord && matchesRating && matchesAttachment;
             });
 
-            renderRecords(filtered);
+            renderRecords(displayedRecords);
+        }
+
+        function exportToExcel() {
+            if (typeof XLSX === 'undefined') {
+                alert('Excel export library failed to load. Please check your internet connection and refresh.');
+                return;
+            }
+
+            if (!displayedRecords || displayedRecords.length === 0) {
+                alert('No records available to export.');
+                return;
+            }
+
+            const rowsForSheet = displayedRecords.map(row => {
+                const combinedPractices = [row.practices, row.otherPractice].filter(Boolean).join(', ');
+                return {
+                    'Date': sanitizeSpreadsheetCell(row.date || ''),
+                    'Time': sanitizeSpreadsheetCell(row.time || ''),
+                    'Practices': sanitizeSpreadsheetCell(combinedPractices),
+                    'Record Details': sanitizeSpreadsheetCell(row.record || ''),
+                    'Rating': row.rating !== undefined && row.rating !== '' ? Number(row.rating) || sanitizeSpreadsheetCell(row.rating) : '',
+                    'Attachment Name': sanitizeSpreadsheetCell(row.fileName || ''),
+                    'Attachment URL': sanitizeSpreadsheetCell(row.fileUrl || '')
+                };
+            });
+
+            const worksheet = XLSX.utils.json_to_sheet(rowsForSheet);
+            worksheet['!cols'] = [
+                { wch: 14 },
+                { wch: 12 },
+                { wch: 28 },
+                { wch: 50 },
+                { wch: 10 },
+                { wch: 28 },
+                { wch: 40 }
+            ];
+
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Practice Records');
+
+            const dateStamp = new Date().toISOString().slice(0, 10);
+            XLSX.writeFile(workbook, `seeds-planting-records-${dateStamp}.xlsx`);
         }
 
         function resetFilters() {
