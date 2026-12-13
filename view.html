@@ -144,6 +144,15 @@
             window.location.href = "index.html";
         }
 
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
         function renderRecords(records) {
             const tbody = document.getElementById('recordsTableBody');
             tbody.innerHTML = '';
@@ -156,13 +165,13 @@
             records.forEach(row => {
                 const combinedPractices = [row.practices, row.otherPractice].filter(Boolean).join(', ') || '—';
                 const tr = document.createElement('tr');
-                tr.className = "hover:bg-slate-50 transition";
+                tr.className = "hover:bg-slate-50 transition align-top";
                 tr.innerHTML = `
-                    <td class="p-2.5 whitespace-nowrap font-medium text-slate-900">${row.date || ''} ${row.time || ''}</td>
-                    <td class="p-2.5">${combinedPractices}</td>
-                    <td class="p-2.5 max-w-xs truncate" title="${row.record || ''}">${row.record || '—'}</td>
-                    <td class="p-2.5 text-center font-bold text-emerald-600">${row.rating || '5'}</td>
-                    <td class="p-2.5">${row.fileName ? `<a href="${row.fileUrl}" target="_blank" class="text-emerald-600 hover:underline"><i class="fa-solid fa-paperclip mr-1"></i>${row.fileName}</a>` : '<span class="text-slate-400">None</span>'}</td>
+                    <td class="p-2.5 whitespace-nowrap font-medium text-slate-900">${escapeHtml(row.date || '')} ${escapeHtml(row.time || '')}</td>
+                    <td class="p-2.5">${escapeHtml(combinedPractices)}</td>
+                    <td class="p-2.5 whitespace-normal break-words min-w-[220px] max-w-md leading-relaxed">${escapeHtml(row.record) || '—'}</td>
+                    <td class="p-2.5 text-center font-bold text-emerald-600">${escapeHtml(row.rating || '5')}</td>
+                    <td class="p-2.5">${row.fileName ? `<a href="${escapeHtml(row.fileUrl || '#')}" target="_blank" rel="noopener noreferrer" class="text-emerald-600 hover:underline"><i class="fa-solid fa-paperclip mr-1"></i>${escapeHtml(row.fileName)}</a>` : '<span class="text-slate-400">None</span>'}</td>
                 `;
                 tbody.appendChild(tr);
             });
